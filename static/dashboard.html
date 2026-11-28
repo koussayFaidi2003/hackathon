@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFI · Tableau de bord marchés</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#18212f;--mut:#667085;--bd:#e4e8f0;--pri:#2f5bea;--pri2:#7c4dff;--ok:#12a150;--warn:#d98a00;--crit:#e5383b;--sh:0 4px 20px rgba(30,50,90,.07)}
+:root[data-theme=dark]{--bg:#0e1420;--card:#171f2e;--tx:#e9eef7;--mut:#93a1b8;--bd:#263146;--sh:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.3rem}header small{display:block;opacity:.85;font-weight:400}
+header a,header button{color:#fff;background:rgba(255,255,255,.18);border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;margin-left:6px}
+main{max-width:1400px;margin:0 auto;padding:22px 28px;display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+h2{margin:0 0 12px;font-size:1.02rem}
+.ask{display:flex;gap:10px}.ask input{flex:1;padding:13px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:0 22px;font:inherit;font-weight:600;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+.chip.on,.chip:hover{background:var(--pri);color:#fff;border-color:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:var(--sh);cursor:pointer;border-left:5px solid var(--pri)}
+.kpi b{display:block;font-size:1.9rem}.kpi span{color:var(--mut);font-size:.85rem}.kpi.crit{border-left-color:var(--crit)}.kpi.crit b{color:var(--crit)}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}@media(max-width:950px){.cols{grid-template-columns:1fr}}
+.alert{border-left:5px solid var(--bd);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.alert.critique{border-color:var(--crit)}.alert.vigilance{border-color:var(--warn)}.alert.info{border-color:var(--pri)}
+.alert b{display:block}.alert small{color:var(--mut)}.alert a{font-size:.82rem;color:var(--pri);margin-right:12px;text-decoration:none;font-weight:600}
+.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:3px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:6px;transition:width .6s}
+.bar.t i{background:var(--warn)}
+.row{display:grid;grid-template-columns:90px 1fr;gap:10px;margin-bottom:12px;font-size:.85rem}
+.hb{display:grid;grid-template-columns:minmax(80px,200px) 1fr 80px;gap:10px;align-items:center;margin:6px 0;font-size:.88rem}
+.months{display:flex;gap:6px;align-items:flex-end;height:120px}.months div{flex:1;text-align:center;font-size:.72rem;cursor:pointer;color:var(--mut)}
+.months i{display:block;background:var(--pri);border-radius:6px 6px 0 0;opacity:.75}.months .on i,.months div:hover i{opacity:1;background:var(--pri2)}
+table{width:100%;border-collapse:collapse;font-size:.87rem}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{cursor:pointer;color:var(--mut);white-space:nowrap}
+td.o{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600}
+.p-c{background:#fde8e8;color:var(--crit)}.p-w{background:#fff3d6;color:var(--warn)}.p-o{background:#def7e7;color:var(--ok)}
+.bar-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.bar-f input,.bar-f select{padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.donut{width:170px;height:170px;border-radius:50%;position:relative}.donut:after{content:"";position:absolute;inset:34px;background:var(--card);border-radius:50%}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.err{color:var(--crit)}.fic{color:var(--warn);font-size:.8rem}
+</style></head><body>
+<header><h1>Dalila Marchés <small>Tableau de bord · AFI <span id="upd"></span></small></h1>
+<div><a href="/chat">💬 Ouvrir le chat</a><button id="th" aria-label="Thème">🌓</button></div></header>
+<main>
+<section class="card"><h2>✨ Demandez un visuel</h2>
+<form class="ask" id="f"><input id="q" placeholder="Ex : top 5 des marchés par pénalité · أعطني توزيع الصفقات حسب الحالة · show cost per month" autocomplete="off"><button class="btn">Générer</button></form>
+<div class="chips" id="ex"></div><div id="viz"></div></section>
+<section class="kpis" id="kpis"></section>
+<div class="cols">
+<section class="card"><h2>🔔 Alertes <span id="ac" style="color:var(--mut);font-weight:400"></span></h2>
+<div class="chips" id="fn"></div><div id="alerts" style="margin-top:12px"></div></section>
+<div style="display:grid;gap:20px;align-content:start">
+<section class="card"><h2>🏗️ Exécution <span class="fic">données fictives</span></h2><div id="exec"></div></section>
+<section class="card"><h2>📅 Ouvertures prévues par mois <span style="color:var(--mut);font-weight:400">(clic = filtrer)</span></h2><div class="months" id="plan"></div></section>
+</div></div>
+<section class="card"><h2>📋 Marchés en passation</h2>
+<div class="bar-f"><input id="s" placeholder="Rechercher…"><select id="st"><option value="">Tous les statuts</option></select>
+<button class="chip" id="rz">Réinitialiser les filtres</button><span id="cnt" style="color:var(--mut)"></span></div>
+<div style="overflow-x:auto"><table><thead><tr><th data-k="reference">Réf.</th><th data-k="objet">Objet</th><th data-k="statut">Statut</th><th data-k="date_ouverture">Ouverture</th><th data-k="jours_j120">J120 (jours)</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),nf=n=>Math.round(n).toLocaleString('fr-FR'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D,F={niv:'',q:'',st:'',mois:''},S={k:'jours_j120',d:1};
+$('#th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark'};
+const EX=['Top 5 des marchés par pénalité','Répartition des marchés par statut','Coût du plan par mois d\'ouverture','Marchés dont la validité expire dans moins de 30 jours','Avancement physique par marché en exécution'];
+$('#ex').innerHTML=EX.map(e=>`<button class="chip">${esc(e)}</button>`).join('');
+$('#ex').onclick=e=>{if(e.target.classList.contains('chip')){$('#q').value=e.target.textContent;$('#f').requestSubmit()}};
+$('#f').onsubmit=async e=>{e.preventDefault();const p=$('#q').value.trim();if(!p)return;$('#viz').innerHTML='<p>Génération du visuel…</p>';
+ try{const r=await (await fetch('/api/viz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p})})).json();$('#viz').innerHTML=r.erreur?`<p class="err">${esc(r.erreur)}</p>`:vizHTML(r)}catch(x){$('#viz').innerHTML='<p class="err">Erreur réseau.</p>'}};
+const COL=['#2f5bea','#7c4dff','#12a150','#d98a00','#e5383b','#00a3bf','#c2418f','#5c6b7a'];
+function vizHTML(r){let b='';const mx=Math.max(1,...r.values),tot=r.values.reduce((a,c)=>a+c,0)||1;
+ if(!r.labels.length)b='<p>Aucune donnée pour cette demande.</p>';
+ else if(r.chart==='donut'){let a=0;const g=r.values.map((v,i)=>{const s=a;a+=v/tot*100;return`${COL[i%8]} ${s}% ${a}%`}).join(',');
+  b=`<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><div class="donut" style="background:conic-gradient(${g})"></div><div>${r.labels.map((l,i)=>`<div><span class="sw" style="background:${COL[i%8]}"></span>${esc(l)} : <b>${nf(r.values[i])}</b></div>`).join('')}</div></div>`}
+ else if(r.chart==='table')b='<table>'+r.labels.map((l,i)=>`<tr><td>${esc(l)}</td><td><b>${nf(r.values[i])}</b></td></tr>`).join('')+'</table>';
+ else b=r.labels.map((l,i)=>`<div class="hb"><span dir="auto">${esc(l)}</span><div class="bar"><i style="width:${r.values[i]/mx*100}%"></i></div><b>${nf(r.values[i])}</b></div>`).join('');
+ return`<h3 style="margin:16px 0 6px">${esc(r.titre)}</h3>${b}<small style="color:var(--mut)">${r.n} ligne(s) · mesure : ${esc(r.unit)}${r.fictif?' · <span class="fic">données d\'exécution fictives</span>':''}</small>`}
+function acts(a){const t=encodeURIComponent('Alerte AFI : '+a.titre+' — '+a.detail),c=D.contact;return`<div style="margin-top:6px"><a href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Alerte AFI')}&body=${t}">✉️ E-mail</a><a target="_blank" href="https://wa.me/${c.phone}?text=${t}">💬 WhatsApp</a>${c.phone?`<a href="tel:+${c.phone}">📞 Appeler</a>`:''}</div>`}
+function render(){const d=D,k=d.kpis;$('#upd').textContent='· '+new Date().toLocaleTimeString('fr-FR');
+ $('#kpis').innerHTML=[['Marchés suivis',k.marches,'','all'],['En attente de contrat',k.en_attente_contrat,'','att'],['Alertes critiques',k.alertes_critiques,'crit','critique'],['Ouvertures ≤ 7 j',k.ouvertures_7j,'','info'],['Infructueux',k.infructueux,'','inf'],['Pénalités estimées (DT)',nf(k.penalites_estimees),'','']].map(([l,v,c,f])=>`<div class="kpi ${c}" data-f="${f}"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#fn').innerHTML=[['','Toutes'],['critique','Critiques'],['vigilance','Vigilance'],['info','Infos']].map(([v,l])=>`<button class="chip ${F.niv===v?'on':''}" data-n="${v}">${l}</button>`).join('');
+ const al=d.alerts.filter(a=>!F.niv||a.niveau===F.niv);$('#ac').textContent=`(${al.length})`;
+ $('#alerts').innerHTML=al.map(a=>`<div class="alert ${a.niveau}"><b dir="auto">${esc(a.titre)}</b><small>${esc(a.detail)}</small>${acts(a)}</div>`).join('')||'<p>Aucune alerte.</p>';
+ $('#exec').innerHTML=d.execution.map(x=>`<div class="row"><b>${esc(x.reference)}</b><div><div class="bar t" title="Délai écoulé"><i style="width:${Math.min(x.delai_ecoule_pct,100)}%"></i></div><div class="bar" title="Réalisé"><i style="width:${x.avancement_physique_pct}%"></i></div><small>délai ${Math.round(x.delai_ecoule_pct)} % · réalisé ${Math.round(x.avancement_physique_pct)} %${x.penalite?` · pénalité ${nf(x.penalite)} DT`:''}</small></div></div>`).join('');
+ const mx=Math.max(1,...d.plan.map(p=>p.n));$('#plan').innerHTML=d.plan.map(p=>`<div class="${F.mois===p.m?'on':''}" data-m="${p.m}"><i style="height:${p.n/mx*90}px"></i>${p.n}<br>${p.m.slice(5)}/${p.m.slice(2,4)}</div>`).join('');
+ const sts=[...new Set(d.marches.map(m=>m.statut))];if($('#st').options.length===1)$('#st').innerHTML+=sts.map(s=>`<option>${esc(s)}</option>`).join('');
+ const q=F.q.toLowerCase(),rows=d.marches.filter(m=>(!F.st||m.statut===F.st)&&(!F.mois||m.mois_ouverture===F.mois)&&(!q||(m.reference+m.objet+(m.societe||'')).toLowerCase().includes(q)))
+  .sort((a,b)=>((a[S.k]??1e9)>(b[S.k]??1e9)?1:-1)*S.d);$('#cnt').textContent=`${rows.length} marché(s)`+(F.mois?` · ouverture ${F.mois}`:'');
+ $('#tb').innerHTML=rows.map(m=>{const j=m.jours_j120,c=j==null?'':j<=15?'p-c':j<=45?'p-w':'p-o';return`<tr><td><b>${esc(m.reference)}</b></td><td class="o" dir="auto" title="${esc(m.objet)}">${esc(m.objet)}</td><td>${esc(m.statut)}</td><td>${esc(m.date_ouverture||'—')}</td><td>${j==null?'—':`<span class="pill ${c}">${j} j</span>`}</td></tr>`}).join('')}
+$('#kpis').onclick=e=>{const f=e.target.closest('.kpi')?.dataset.f;if(f===undefined)return;F.niv=['critique','info'].includes(f)?f:'';F.st=f==='att'?'En attente de contrat':f==='inf'?'Infructueux':'';$('#st').value=F.st;render()};
+$('#fn').onclick=e=>{if(e.target.dataset.n!==undefined){F.niv=e.target.dataset.n;render()}};
+$('#plan').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m){F.mois=F.mois===m?'':m;render()}};
+$('#s').oninput=e=>{F.q=e.target.value;render()};$('#st').onchange=e=>{F.st=e.target.value;render()};
+$('#rz').onclick=()=>{F={niv:'',q:'',st:'',mois:''};$('#s').value='';$('#st').value='';render()};
+document.querySelector('thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S={k,d:S.k===k?-S.d:1};render()};
+async function load(){try{D=await (await fetch('/api/dashboard')).json();render()}catch(e){}}
+load();setInterval(load,30000);
+</script></body></html>
