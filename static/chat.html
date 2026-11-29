@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dalila Marchés – Agent IA AFI</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#17212b;--mut:#5b6877;--pri:#1f4e79;--pri-tx:#fff;--acc:#e07b54;--bd:#d8dee8;--ok:#1d7a46;--warn:#9a6700;--crit:#b3261e;--hl:#ffd54a;--hl-tx:#000;--fs:100%;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1620;--card:#18222f;--tx:#e8edf3;--mut:#9fb0c3;--pri:#6fb1f0;--pri-tx:#06121f;--acc:#ff9d78;--bd:#2c3a4c;--ok:#59d18a;--warn:#f0c14b;--crit:#ff8a80;color-scheme:dark}
+:root[data-contrast=high]{--bg:#000;--card:#000;--tx:#fff;--mut:#fff;--pri:#ffeb3b;--pri-tx:#000;--acc:#00e5ff;--bd:#fff;--ok:#00ff7f;--warn:#ffeb3b;--crit:#ff5252;color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.5 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a.skip{position:absolute;left:-999px}a.skip:focus{left:8px;top:8px;background:var(--pri);color:var(--pri-tx);padding:8px 12px;z-index:9}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--pri);color:var(--pri-tx)}
+header h1{font-size:1.15rem;margin:0}header small{opacity:.85;display:block;font-weight:400}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;cursor:pointer}
+header button,header select{background:transparent;color:var(--pri-tx);border-color:currentColor}
+button.pri{background:var(--pri);color:var(--pri-tx);border-color:var(--pri)}
+nav.tabs{display:none;gap:6px;padding:8px 12px}nav.tabs button{flex:1}nav.tabs button[aria-selected=true]{background:var(--pri);color:var(--pri-tx)}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;padding:14px;max-width:1500px;margin:auto}
+section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;min-width:0}
+h2{font-size:1.05rem;margin:.2rem 0 .6rem}
+#chat{display:flex;flex-direction:column;height:calc(100vh - 110px);min-height:480px}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--pri);color:var(--pri-tx);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.w.on{background:var(--hl);color:var(--hl-tx);border-radius:4px;box-shadow:0 0 0 2px var(--hl)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:.85rem}
+.chip{border:1px solid var(--bd);border-radius:999px;padding:2px 10px;color:var(--mut);background:var(--card);white-space:normal}
+.chip.src::before{content:"📎 "}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sugg button{font-size:.85rem;border-radius:999px;min-height:36px}
+form{display:flex;gap:8px;align-items:flex-end}textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpi{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg)}.kpi b{font-size:1.6rem;display:block;line-height:1.1}.kpi span{color:var(--mut);font-size:.85rem}
+.kpi.crit b{color:var(--crit)}
+.alert{border:1px solid var(--bd);border-inline-start:6px solid var(--mut);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}
+.alert.critique{border-inline-start-color:var(--crit)}.alert.vigilance{border-inline-start-color:var(--warn)}.alert.info{border-inline-start-color:var(--pri)}
+.alert h3{margin:0;font-size:.98rem}.alert p{margin:.2rem 0 .5rem;color:var(--mut);font-size:.9rem}
+.acts{display:flex;flex-wrap:wrap;gap:6px}.acts a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;font-size:.9rem}
+.badge{font-size:.75rem;padding:1px 8px;border-radius:999px;border:1px solid currentColor}.b-critique,.b-delai_depasse{color:var(--crit)}.b-vigilance{color:var(--warn)}.b-normal,.b-termine{color:var(--ok)}
+.row{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.9rem}
+.bar{height:8px;border-radius:6px;background:var(--bd);overflow:hidden;margin:2px 0}.bar i{display:block;height:100%;background:var(--pri)}.bar.t i{background:var(--acc)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}.chart div{flex:1;text-align:center;font-size:.72rem;color:var(--mut)}.chart i{display:block;background:var(--pri);border-radius:6px 6px 0 0;margin-bottom:2px}
+.live{font-size:.8rem;color:var(--mut)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-end:4px;animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+@media (max-width:980px){main{grid-template-columns:1fr}nav.tabs{display:flex}#chat{height:calc(100vh - 190px)}main>section[hidden]{display:none}}
+main{display:block!important;max-width:900px;margin:0 auto}#chat{width:100%}</style>
+</head>
+<body>
+<a class="skip" href="#q">Aller à la saisie</a>
+<header>
+ <h1>Dalila Marchés <small>Agent IA – cycle de vie des marchés publics · AFI</small></h1>
+ <a href="/" style="color:inherit;font-weight:600;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:6px 14px">📊 Tableau de bord</a><div class="tools" role="toolbar" aria-label="Accessibilité et affichage">
+  <button id="th" aria-label="Basculer mode sombre ou clair">🌓</button>
+  <button id="ct" aria-pressed="false" aria-label="Contraste élevé">◐ Contraste</button>
+  <button id="fm" aria-label="Réduire le texte">A−</button><button id="fp" aria-label="Agrandir le texte">A+</button>
+  <label><input type="checkbox" id="auto"> Lecture auto</label>
+  <select id="rate" aria-label="Vitesse de lecture"><option value="0.8">Lente</option><option value="1" selected>Normale</option><option value="1.25">Rapide</option></select>
+ </div>
+</header>
+<nav class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">💬 Assistant</button><button role="tab" id="t2" aria-selected="false">📊 Tableau de bord <span id="nb"></span></button></nav>
+<main>
+ <section id="chat" aria-label="Conversation">
+  <div id="log" role="log" aria-live="polite" tabindex="0"></div>
+  <div class="sugg" id="sugg"></div>
+  <form id="f">
+   <textarea id="q" rows="1" placeholder="Posez votre question… / Ask… / اسأل…" aria-label="Votre message"></textarea>
+   <select id="vl" aria-label="Langue du micro"><option value="ar-TN">🎤 تونسي</option><option value="fr-FR">🎤 FR</option><option value="en-US">🎤 EN</option><option value="ar-SA">🎤 عربي</option></select>
+   <button type="button" id="mic" aria-pressed="false" aria-label="Dicter">🎤</button>
+   <button class="pri" id="send" aria-label="Envoyer">Envoyer</button>
+  </form>
+ </section>
+ 
+</main>
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement, sid=(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let fs=+(store.get('fs')||100), contact={email:'',phone:''};
+const setFs=v=>{fs=Math.max(80,Math.min(160,v));root.style.setProperty('--fs',fs+'%');store.set('fs',fs)};setFs(fs);
+const setTheme=t=>{root.dataset.theme=t;store.set('theme',t)};setTheme(store.get('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#th').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+$('#ct').onclick=e=>{const on=root.dataset.contrast!=='high';root.dataset.contrast=on?'high':'';e.target.setAttribute('aria-pressed',on);store.set('ct',on?1:0)};if(store.get('ct')==='1')$('#ct').click();
+$('#fm').onclick=()=>setFs(fs-10);$('#fp').onclick=()=>setFs(fs+10);
+
+// ---- onglets (mobile)
+const tab=n=>{$('#chat').hidden=n!==1;$('#dash').hidden=n!==2;$('#t1').setAttribute('aria-selected',n===1);$('#t2').setAttribute('aria-selected',n===2)};
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+const mq=matchMedia('(max-width:980px)');const lay=()=>{if(!mq.matches){$('#chat').hidden=false;$('#dash').hidden=false}else tab(1)};mq.onchange=lay;lay();
+
+// ---- lecture vocale avec surlignage des mots
+let cur=null;
+const hasAr=t=>/[\u0600-\u06FF]/.test(t);
+const guess=t=>hasAr(t)?'ar':((t.match(/\b(the|and|is|are|you|for|with|your)\b/gi)||[]).length>(t.match(/\b(le|la|les|et|des|est|pour|une|du)\b/gi)||[]).length?'en':'fr');
+function pickVoice(l){const v=speechSynthesis.getVoices();const pref={ar:['ar-TN','ar'],fr:['fr-FR','fr'],en:['en-US','en']}[l];for(const p of pref){const f=v.find(x=>x.lang===p)||v.find(x=>x.lang.startsWith(p));if(f)return f}return null}
+function stop(){speechSynthesis.cancel();document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'))}
+function speak(box){stop();const words=[...box.querySelectorAll('.w')];const text=box.dataset.text;const u=new SpeechSynthesisUtterance(text);const l=guess(text);u.lang={ar:'ar-TN',fr:'fr-FR',en:'en-US'}[l];const v=pickVoice(l);if(v){u.voice=v;u.lang=v.lang}u.rate=+$('#rate').value;
+ u.onboundary=e=>{if(e.name&&e.name!=='word')return;let w=null;for(const x of words){if(+x.dataset.s<=e.charIndex)w=x;else break}document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));if(w){w.classList.add('on');w.scrollIntoView({block:'nearest'})}};
+ u.onend=u.onerror=()=>document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));speechSynthesis.speak(u)}
+addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+
+// ---- messages
+function add(role,text,meta){const d=document.createElement('div');d.className='msg '+role;d.dir='auto';d.dataset.text=text;
+ const body=document.createElement('div');if(role==='bot'){let last=0;for(const m of text.matchAll(/\S+/g)){body.append(text.slice(last,m.index));const s=document.createElement('span');s.className='w';s.dataset.s=m.index;s.textContent=m[0];body.append(s);last=m.index+m[0].length}body.append(text.slice(last))}else body.textContent=text;d.append(body);
+ if(role==='bot'){const m=document.createElement('div');m.className='meta';const b=document.createElement('button');b.textContent='🔊 Écouter';b.setAttribute('aria-label','Lire la réponse à voix haute');b.onclick=()=>speak(d);const s=document.createElement('button');s.textContent='⏹';s.setAttribute('aria-label','Arrêter la lecture');s.onclick=stop;m.append(b,s);
+  (meta?.sources||[]).forEach(x=>{const c=document.createElement('span');c.className='chip src';c.textContent=x;m.append(c)});(meta?.tools||[]).length&&Object.assign(m.appendChild(document.createElement('span')),{className:'chip',textContent:'⚙ '+meta.tools.join(', ')});d.append(m)}
+ $('#log').append(d);$('#log').scrollTop=1e9;return d}
+async function send(txt){txt=(txt||$('#q').value).trim();if(!txt)return;$('#q').value='';$('#sugg').hidden=true;add('user',txt);const w=add('bot','…');
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,message:txt})});const j=await r.json();w.remove();const d=add('bot',j.answer,j);if($('#auto').checked)speak(d)}
+ catch(e){w.remove();add('bot','Erreur de connexion au serveur.')}}
+$('#f').onsubmit=e=>{e.preventDefault();send()};$('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+['L’AFI souhaite acquérir 50 ordinateurs. Aide-moi à préparer ce marché.','Le marché est réalisé à 40 %, alors que 65 % du délai contractuel est écoulé. Analyse la situation.','chnowa el alertet el yom ? n7eb na3ref el marchés el critiques','Which tenders are the most critical today?','Peux-tu résoudre 2x + 5 = 15 ?'].forEach(t=>{const b=document.createElement('button');b.textContent=t.length>48?t.slice(0,46)+'…':t;b.title=t;b.onclick=()=>send(t);$('#sugg').append(b)});
+add('bot','Bonjour, je suis Dalila Marchés. Je vous aide pour la passation, le suivi d’exécution et le pilotage des marchés de l’AFI. Écrivez ou parlez en français, anglais, arabe ou derja.\nمرحبا، نجم نعاونك في الصفقات العمومية.');
+
+// ---- micro
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('#mic').onclick=()=>{if(!SR){alert('La dictée vocale demande Chrome ou Edge.');return}if(rec){rec.stop();return}rec=new SR();rec.lang=$('#vl').value;rec.interimResults=true;rec.onresult=e=>{$('#q').value=[...e.results].map(r=>r[0].transcript).join(' ')};rec.onend=()=>{$('#mic').setAttribute('aria-pressed',false);$('#mic').textContent='🎤';rec=null;if($('#q').value.trim())send()};$('#mic').setAttribute('aria-pressed',true);$('#mic').textContent='⏺';rec.start()};
+
+// ---- dashboard temps réel + alertes avec actions (e-mail, appel, WhatsApp)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>Math.round(n).toLocaleString('fr-FR');
+function acts(a){const msg=`[AFI – alerte ${a.niveau}] ${a.titre}\n${a.detail}`;const e=encodeURIComponent(msg);
+ return `<div class="acts"><a href="mailto:${esc(contact.email)}?subject=${encodeURIComponent('Alerte AFI : '+a.titre)}&body=${e}">✉️ E-mail</a><a target="_blank" rel="noopener" href="https://wa.me/${contact.phone}?text=${e}">💬 WhatsApp</a>${contact.phone?`<a href="tel:+${contact.phone}">📞 Appeler</a>`:''}</div>`}
+async function dash(){try{const d=await (await fetch('/api/dashboard')).json();contact=d.contact;const k=d.kpis;
+ $('#kpis').innerHTML=[['Marchés suivis',k.marches,''],['En attente de contrat',k.en_attente_contrat,''],['Alertes critiques',k.alertes_critiques,'crit'],['Ouvertures ≤ 7 j',k.ouvertures_7j,''],['Infructueux',k.infructueux,''],['Pénalités estimées (DT)',nf(k.penalites_estimees),'']].map(([l,v,c])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#nb').textContent=k.alertes_critiques?`(${k.alertes_critiques})`:'';
+ $('#alerts').innerHTML=d.alerts.length?d.alerts.map(a=>`<article class="alert ${a.niveau}"><h3>${esc(a.titre)} <span class="badge b-${a.niveau}">${a.niveau}</span></h3><p>${esc(a.detail)}</p>${acts(a)}</article>`).join(''):'<p>Aucune alerte.</p>';
+ $('#exec').innerHTML=d.execution.map(x=>`<div class="row"><b>${esc(x.reference)}</b><div><div class="bar t" title="Délai écoulé"><i style="width:${Math.min(x.delai_ecoule_pct,100)}%"></i></div><div class="bar" title="Réalisé"><i style="width:${x.avancement_physique_pct}%"></i></div><small>délai ${x.delai_ecoule_pct.toFixed(0)} % · réalisé ${x.avancement_physique_pct.toFixed(0)} %${x.penalite?` · pénalité ${nf(x.penalite)} DT`:''}</small></div><span class="badge b-${x.niveau}">${x.niveau.replace('_',' ')}</span></div>`).join('');
+ const mx=Math.max(1,...d.plan.map(p=>p.n));$('#plan').innerHTML=d.plan.map(p=>`<div><i style="height:${p.n/mx*90}px"></i>${p.n}<br>${p.m.slice(5)}/${p.m.slice(2,4)}</div>`).join('');
+ $('#upd').textContent='temps réel · '+new Date().toLocaleTimeString('fr-FR')+' · données au '+d.date}catch(e){$('#upd').textContent='hors ligne'}}
+dash();setInterval(dash,15000);
+</script>
+</body>
+</html>
