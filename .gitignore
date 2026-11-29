@@ -1,3 +1,8 @@
 .env
 marches.db
 __pycache__/
+
+node_modules/
+__pycache__/
+.env
+dist/
